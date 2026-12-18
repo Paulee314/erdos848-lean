@@ -1,5 +1,7 @@
 # erdos848-lean
 
+[![Lean build and axiom audit](https://github.com/Paulee314/erdos848-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/Paulee314/erdos848-lean/actions/workflows/lean.yml)
+
 Lean 4 formalization of the **1/50 stability theorem for Erdős Problem #848**,
 in progress.
 
