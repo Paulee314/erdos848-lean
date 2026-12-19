@@ -2,48 +2,88 @@
 
 [![Lean build and axiom audit](https://github.com/Paulee314/erdos848-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/Paulee314/erdos848-lean/actions/workflows/lean.yml)
 
-Lean 4 formalization of the **1/50 stability theorem for Erdős Problem #848**,
-in progress.
+Lean 4 formalization of the **1/50 stability theorem for Erdős Problem #848**.
+The main theorem is proved and checked by Lean's kernel.
 
 ## Attribution
 
 Erdős Problem #848 itself was proved for all N by **A. C. Li**
 ([crabsatellite/erdos-848-squarefree-product](https://github.com/crabsatellite/erdos-848-squarefree-product)).
 This repository does **not** formalize Li's proof. It formalizes the stability
-refinement from the accompanying note — see
+refinement from the accompanying note: see
 [Paulee314/erdos848](https://github.com/Paulee314/erdos848) (the paper,
 verification bundle, and certificates; DOI
 [10.5281/zenodo.23874488](https://doi.org/10.5281/zenodo.23874488)).
 
 ## Status
 
-Verified (kernel-checked; no `sorry`, no `native_decide`; axioms within
-`[propext, Classical.choice, Quot.sound]`, several finite theorems using only
-`[propext]` or no axioms):
+**The main theorem is proved**: `erdos_848.variants.stability` in
+`Erdos848/Stability.lean`.
 
-- `Erdos848/Closure.lean`, `Erdos848/Maximization.lean` — the finite core:
-  the 64 Galois-closed type sets mod 900, closure under intersection, and the
-  maximization over the 439 valid pairs. The scaled objective is at most
-  18,000,000 (the 1/50 density bound), attained exactly by the two extremal
-  configurations {7, 93} and {43, 57} mod 100, with the runner-up pinned at
-  16,366,896.
-- `Erdos848/LocalFacts.lean` — F1 complete: the finite checks mod 4/9/25,
-  Euler's criterion (no prime p ≡ 3 (mod 4) divides n² + 1), and the Hensel
-  root bound (at most two roots of x² ≡ −1 mod p and mod p²). Plus F3,
-  factored through mod 25, and the classification of exactly two mixed
-  mod-100 class pairs, (7, 93) and (57, 43). Plus the bridge
-  (`Glued s t ↔ gluedB s t = true`, identifying the Bool checks with the
-  Prop predicate) and the F2 transfer (`Glued a b ↔ Glued (typeOf a)
-  (typeOf b)`: gluing of integers depends only on their types mod 900).
+```lean
+theorem erdos_848.variants.stability (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ A : Finset ℕ, A ⊆ Finset.range N →
+      (∀ a ∈ A, ∀ b ∈ A, ¬ Squarefree (a * b + 1)) →
+      ¬ (∀ a ∈ A, a % 25 = 7) → ¬ (∀ a ∈ A, a % 25 = 18) →
+      (A.card : ℝ) ≤ (1 / 50 + ε) * N
+```
 
-In progress / queued:
+In words: for every ε > 0 and all large N, a set A ⊆ {0, …, N − 1} with ab + 1 never
+squarefree for a, b ∈ A (including a = b), and contained in neither residue class
+7 (mod 25) nor 18 (mod 25), has at most (1/50 + ε)N elements.
 
-- Bridge lemmas identifying the Bool checks with the `Glued` predicate, and
-  the F2 transfer (gluing of integers depends only on their types mod 900).
-- Lemma 6.1 completeness (every Galois-closed set is among the 64).
-- The sieve assembly and the main theorem. See `BUILD_NOTES.md` for the
-  pinned constants and the known gaps between the original task spec and
-  the paper.
+What is checked:
+
+- No `sorry`, no `native_decide`, no added axioms. `#print axioms` on the main theorem
+  gives exactly `[propext, Classical.choice, Quot.sound]`.
+- CI builds the project and audits the axioms of every theorem in the `Erdos848`
+  namespace. `StatementCheck.lean` prints the axioms of the main theorem.
+
+What this does and does not cover:
+
+- It is the upper bound of the paper's main theorem, in the ε form. No explicit N₀ is
+  claimed.
+- Sharpness (the constructions {7, 93} and {43, 57} mod 100 attain density 1/50) is not
+  yet formalized as a statement about sets. The finite classification of those two
+  class pairs is in `LocalFacts.lean` and `Maximization.lean`.
+- The statement uses `Finset.range N` = {0, …, N − 1}; the paper uses {1, …, N}. The
+  difference is harmless, since 0 is never in such a set (0·0 + 1 = 1 is squarefree).
+- The proof has not yet had an independent review beyond the kernel check.
+
+How the proof differs from the paper: the paper bounds the two sieve densities by
+Euler products (K₂′ ≈ 0.0501139, J′ ≈ 0.0142450). Here they are bounded by elementary
+union bounds over primes and prime pairs, giving the weaker caps 0.051759 and 0.015266,
+which still satisfy the binding inequality 72·51759 + 828·15266 = 16,366,896 <
+18,000,000. The prime sums are certified by kernel-checked integer sums up to 10⁴ plus
+telescoping tails, and the error terms use only π′(N) ≤ 4^m + N/m (from
+`primorial_le_four_pow`). The type framework mod 900 and the maximization over the 439
+valid pairs of closed signature sets are the paper's.
+
+Files, in dependency order:
+
+- `Basic.lean`: definitions (`IsAdmissible`, `typeOf`, `Glued`).
+- `Generated.lean`, `Closure.lean`, `Maximization.lean`: the finite core. The 64
+  Galois-closed signature sets, closure under intersection, the 439 valid pairs, and
+  the maximization: the scaled objective is at most 18,000,000 (the 1/50 bound),
+  attained by exactly two pairs, with the runner-up at 16,366,896.
+- `LocalFacts.lean`: the local facts F1 to F3 of the paper (finite checks mod 4, 9, 25;
+  no prime p ≡ 3 (mod 4) divides n² + 1; at most two roots of x² ≡ −1 mod p and p²;
+  gluing depends only on types mod 900).
+- `Events.lean`: the sieve events `Pev`, `Dev` and the local facts in the form the
+  counting uses.
+- `Counting.lean`: counting in residue classes (one class mod 900q² for the P event,
+  at most two mod 900p² for the D event).
+- `Numeric.lean`, `NumericBounds.lean`: the prime-sum bounds `kB`, `dB` and the two
+  numeric cap inequalities.
+- `Caps.lean`: the two caps `kcap` and `jcap`.
+- `PerType.lean`: per-type bounds and the weighted count over the types present.
+- `Asymptotic.lean`: `primeCounting'_le` and the ε, N₀ bookkeeping.
+- `FiniteChecks.lean`, `Bridge.lean`: signatures, the link between the bitmask data
+  and signature sets, and `weighted_le` (the weighted count is at most 18).
+- `Stability.lean`: `card_le_main` and the main theorem.
+
+`StatementCheck.lean` (not part of the library) restates the theorem and prints its
+axioms.
 
 ## Build
 

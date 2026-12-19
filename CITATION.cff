@@ -5,11 +5,11 @@ authors:
     given-names: "Paul J."
     affiliation: "Memento Capital LLC"
     orcid: "https://orcid.org/0009-0009-4808-6177"
-title: "Erdős Problem 848: Lean formalization of the 1/50 stability theorem (in progress)"
+title: "Erdős Problem 848: Lean formalization of the 1/50 stability theorem"
 license: "Apache-2.0"
 url: "https://github.com/Paulee314/erdos848-lean"
 repository-code: "https://github.com/Paulee314/erdos848-lean"
-abstract: "Work-in-progress Lean 4 and Mathlib formalization of the sharp 1/50 stability theorem for Erdős Problem 848 (admissible sets with ab + 1 never squarefree). Currently contains the verified finite core (closure data and the maximization over the 439 compatible pairs) and local facts. The paper and computations are in Paulee314/erdos848. Written by AI agents at the author's direction and checked by Lean."
+abstract: "Lean 4 and Mathlib formalization of the sharp 1/50 stability theorem for Erdős Problem 848 (admissible sets with ab + 1 never squarefree): the upper bound erdos_848.variants.stability is proved, with no sorry and only the standard axioms. The all-N solution of Problem 848 itself is due to A. C. Li and is not formalized here. The paper and computations are in Paulee314/erdos848. Written by AI agents at the author's direction and checked by Lean."
 keywords:
   - "Erdos Problem 848"
   - "squarefree"

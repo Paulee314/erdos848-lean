@@ -1,3 +1,38 @@
+# Update, 19 December 2026: the main theorem is proved
+
+`erdos_848.variants.stability` (statement approved by Paul Lee on 18 December 2026) is
+proved in `Erdos848/Stability.lean`. The notes below this section are the earlier
+working notes from 2 November 2026 and are kept for the record; where they differ from
+this section, this section is current.
+
+- Constants. `Ks = 51759` and `Js = 15266` in `Maximization.lean` are unchanged. They are
+  justified as follows. Kernel sums of `ceil(10^12 / n^2)` over the primes `7 <= q <= 10^4`
+  (1226 terms, 51126493835) and over the primes `p = 1 (mod 4)`, `13 <= p <= 10^4` (608
+  terms, 13808895655); the lists are primality-free (primes up to 97 written out, then
+  the `n <= 10^4` coprime to the product of the primes up to 97). Tails: `1/10^4` for k,
+  and `1/(16*2499)` for d (primes `p = 4m + 1 > 10^4` have `m >= 2500`). So
+  `k <= 0.051226493835` and `d <= 0.0138339057`, and `d(1 + 2k) <= 0.0152512307`.
+- The pair cutoff. The union bound over prime pairs `(p, q)` cannot run over all pairs
+  below `N` (that would cost about `pi(N)^2` error terms), so pairs are cut at a fixed
+  `Tpair = 250000`, used only analytically. The two large-prime tails add `3/Tpair` to
+  the density: `j <= 0.0152512307 + 0.000012 = 0.0152632307 <= 0.015266`. The cutoff
+  enters the final bound only as a constant error per type.
+- Warning 1 below is resolved. The script's pairs `(P, Q)` and the paper's `(A, B)` are
+  the same 439 pairs under `(A, B) = (R(Q), R(P))`; the raw overlap of 62 is an artifact
+  of the labeling. `validPairs` is exactly the set of closed pairs with `Q` inside
+  `R(P)` and `R(P)`, `R(Q)` nonempty (`validPairs_complete`).
+- Warning 2 below is resolved. The explicit inequality actually proved is `card_le_main`:
+  `|A| <= N/50 + 2700 pi'(N) + 900 (2 (Tpair + 1)^2 + 1)`, where `pi'(N)` counts the
+  primes below `N`. The epsilon form follows from `pi'(N) <= 4^m + N/m`
+  (`primeCounting'_le`, from `primorial_le_four_pow`); the Prime Number Theorem and
+  Rosser's bound are not used.
+- Lemma 6.1 completeness is not proved in the form "the 64 are all the closed sets".
+  It is not needed: `exists_mask` shows every polar of a signature set is one of the 64
+  listed masks, which is what the reduction uses.
+- Kernel checks use `decide` or `decide +kernel`. There is no `native_decide`.
+
+---
+
 # Erdos848 Lean formalization — build notes
 
 Project: formalize Claim #1 (the 1/50 stability theorem for Erdős #848) from
