@@ -3,3 +3,7 @@ import Erdos848.Generated
 import Erdos848.Closure
 import Erdos848.Maximization
 import Erdos848.LocalFacts
+import Erdos848.Events
+import Erdos848.Counting
+import Erdos848.Numeric
+import Erdos848.FiniteChecks

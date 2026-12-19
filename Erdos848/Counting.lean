@@ -6,14 +6,15 @@ import Erdos848.Events
 Elementary replacements for the paper's truncation lemma (Lemma 4.1): a set below `N`
 inside one residue class modulo `m` has at most `N / m + 1` elements, and for one prime
 `q ≥ 7` the solutions of `q ^ 2 ∣ a * b + 1` of a fixed type lie in one class modulo
-`900 * q ^ 2` (blueprint Part 2, C2.1 to C2.4).
+`900 * q ^ 2`; for `p ∈ 𝒟` the solutions of `p ^ 2 ∣ a * a + 1` lie in at most two classes
+(blueprint Part 2, C2.1 to C2.6).
 -/
 
 namespace Erdos848
 
 /-- C2.1: a set below `N` whose elements are pairwise congruent modulo `m` has at most
     `N / m + 1` elements. -/
-theorem card_le_of_pairwise_modEq (m N : ℕ) (hm : 0 < m) (X : Finset ℕ)
+theorem card_le_of_pairwise_modEq (m N : ℕ) (_hm : 0 < m) (X : Finset ℕ)
     (hX : X ⊆ Finset.range N) (h : ∀ a ∈ X, ∀ a' ∈ X, a ≡ a' [MOD m]) :
     (X.card : ℝ) ≤ (N : ℝ) / m + 1 := by
   have hcard : X.card ≤ N / m + 1 := by
@@ -109,6 +110,119 @@ theorem count_P_prime (N s b q : ℕ) (hq : q.Prime) (h7 : 7 ≤ q) :
       exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).1
         ⟨m900, modEq_of_sq_dvd q a a' b hq h1.2 h2.2⟩)
   push_cast at h
+  exact h
+
+/-- Two-class count: a set below `N`, pairwise congruent modulo `m` (coprime to `p`), whose
+    elements all satisfy `p ^ 2 ∣ a * a + 1`, has at most `2 * (N / (m * p ^ 2) + 1)`
+    elements, because `x ^ 2 = -1` has at most two roots modulo `p ^ 2`. -/
+theorem card_le_two_classes (N m p : ℕ) [Fact p.Prime] (hm : 0 < m)
+    (hcop : Nat.Coprime m (p ^ 2)) (X : Finset ℕ) (hX : X ⊆ Finset.range N)
+    (hmod : ∀ a ∈ X, ∀ a' ∈ X, a ≡ a' [MOD m])
+    (hroot : ∀ a ∈ X, p ^ 2 ∣ a * a + 1) :
+    (X.card : ℝ) ≤ 2 * ((N : ℝ) / (m * (p : ℝ) ^ 2) + 1) := by
+  have hp : p.Prime := Fact.out
+  have hmaps : ∀ a ∈ X, ((a : ℕ) : ZMod (p ^ 2)) ∈
+      Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1) := by
+    intro a ha
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ _, ?_⟩
+    have h0 : ((a * a + 1 : ℕ) : ZMod (p ^ 2)) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).2 (hroot a ha)
+    push_cast at h0
+    linear_combination h0
+  have hsum := Finset.card_eq_sum_card_fiberwise
+    (f := fun a : ℕ => ((a : ℕ) : ZMod (p ^ 2))) (s := X)
+    (t := Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1))
+    (fun a ha => Finset.mem_coe.2 (hmaps a (Finset.mem_coe.1 ha)))
+  have hfib : ∀ r ∈ Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1),
+      (((X.filter (fun a => ((a : ℕ) : ZMod (p ^ 2)) = r)).card : ℕ) : ℝ)
+        ≤ (N : ℝ) / (m * (p : ℝ) ^ 2) + 1 := by
+    intro r _
+    have hpos : 0 < m * p ^ 2 := Nat.mul_pos hm (pow_pos hp.pos 2)
+    have h := card_le_of_pairwise_modEq (m * p ^ 2) N hpos
+      (X.filter (fun a => ((a : ℕ) : ZMod (p ^ 2)) = r))
+      ((Finset.filter_subset _ _).trans hX)
+      (fun a ha a' ha' => by
+        have h1 := Finset.mem_filter.1 ha
+        have h2 := Finset.mem_filter.1 ha'
+        have e : ((a : ℕ) : ZMod (p ^ 2)) = ((a' : ℕ) : ZMod (p ^ 2)) :=
+          h1.2.trans h2.2.symm
+        exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).1
+          ⟨hmod a h1.1 a' h2.1, (ZMod.natCast_eq_natCast_iff a a' (p ^ 2)).1 e⟩)
+    push_cast at h
+    exact h
+  have hRcard : (((Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1)).card : ℕ) : ℝ) ≤ 2 := by
+    exact_mod_cast roots_mod_p2_card_le p
+  have hnn : (0 : ℝ) ≤ (N : ℝ) / (m * (p : ℝ) ^ 2) + 1 := by positivity
+  calc (X.card : ℝ)
+      = ∑ r ∈ Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1),
+          ((X.filter (fun a => ((a : ℕ) : ZMod (p ^ 2)) = r)).card : ℝ) := by
+        rw [hsum, Nat.cast_sum]
+    _ ≤ ∑ _r ∈ Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1),
+          ((N : ℝ) / (m * (p : ℝ) ^ 2) + 1) := Finset.sum_le_sum hfib
+    _ = ((Finset.univ.filter (fun x : ZMod (p ^ 2) => x ^ 2 = -1)).card : ℝ)
+          * ((N : ℝ) / (m * (p : ℝ) ^ 2) + 1) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ 2 * ((N : ℝ) / (m * (p : ℝ) ^ 2) + 1) := mul_le_mul_of_nonneg_right hRcard hnn
+
+/-- C2.5: one prime `p ∈ 𝒟`, the `D` event: at most two classes modulo `900 * p ^ 2`. -/
+theorem count_D_prime (N s p : ℕ) (hp : InD p) :
+    (((Finset.range N).filter (fun a => typeOf a = s ∧ p ^ 2 ∣ a * a + 1)).card : ℝ)
+      ≤ 2 * ((N : ℝ) / (900 * (p : ℝ) ^ 2) + 1) := by
+  haveI : Fact p.Prime := ⟨hp.1⟩
+  have h7 : 7 ≤ p := by
+    have := hp.2.2
+    omega
+  have hcop : Nat.Coprime 900 (p ^ 2) :=
+    Nat.Coprime.pow_right 2 (coprime_900_of_prime p hp.1 h7)
+  have h := card_le_two_classes N 900 p (by norm_num) hcop
+    ((Finset.range N).filter (fun a => typeOf a = s ∧ p ^ 2 ∣ a * a + 1))
+    (Finset.filter_subset _ _)
+    (fun a ha a' ha' => by
+      have e1 : a % 900 = s := (Finset.mem_filter.1 ha).2.1
+      have e2 : a' % 900 = s := (Finset.mem_filter.1 ha').2.1
+      exact e1.trans e2.symm)
+    (fun a ha => (Finset.mem_filter.1 ha).2.2)
+  exact_mod_cast h
+
+/-- C2.6: a pair `p ∈ 𝒟`, `q ≥ 7` prime, `p ≠ q`: at most two classes modulo
+    `900 * p ^ 2 * q ^ 2`. -/
+theorem count_DP_pair (N s b p q : ℕ) (hp : InD p) (hq : q.Prime) (h7 : 7 ≤ q)
+    (hpq : p ≠ q) :
+    (((Finset.range N).filter (fun a =>
+        typeOf a = s ∧ p ^ 2 ∣ a * a + 1 ∧ q ^ 2 ∣ a * b + 1)).card : ℝ)
+      ≤ 2 * ((N : ℝ) / (900 * (p : ℝ) ^ 2 * (q : ℝ) ^ 2) + 1) := by
+  haveI : Fact p.Prime := ⟨hp.1⟩
+  have hp7 : 7 ≤ p := by
+    have := hp.2.2
+    omega
+  have hcq : Nat.Coprime 900 (q ^ 2) :=
+    Nat.Coprime.pow_right 2 (coprime_900_of_prime q hq h7)
+  have hc1 : Nat.Coprime 900 (p ^ 2) :=
+    Nat.Coprime.pow_right 2 (coprime_900_of_prime p hp.1 hp7)
+  have hc2 : Nat.Coprime (q ^ 2) (p ^ 2) :=
+    Nat.Coprime.pow_left 2 (Nat.Coprime.pow_right 2
+      ((Nat.coprime_primes hq hp.1).2 (Ne.symm hpq)))
+  have hcop : Nat.Coprime (900 * q ^ 2) (p ^ 2) := Nat.Coprime.mul_left hc1 hc2
+  have hpos : 0 < 900 * q ^ 2 := Nat.mul_pos (by norm_num) (pow_pos hq.pos 2)
+  have h := card_le_two_classes N (900 * q ^ 2) p hpos hcop
+    ((Finset.range N).filter (fun a =>
+      typeOf a = s ∧ p ^ 2 ∣ a * a + 1 ∧ q ^ 2 ∣ a * b + 1))
+    (Finset.filter_subset _ _)
+    (fun a ha a' ha' => by
+      have h1 := (Finset.mem_filter.1 ha).2
+      have h2 := (Finset.mem_filter.1 ha').2
+      have m900 : a ≡ a' [MOD 900] := by
+        have e1 : a % 900 = s := h1.1
+        have e2 : a' % 900 = s := h2.1
+        exact e1.trans e2.symm
+      exact (Nat.modEq_and_modEq_iff_modEq_mul hcq).1
+        ⟨m900, modEq_of_sq_dvd q a a' b hq h1.2.2 h2.2.2⟩)
+    (fun a ha => (Finset.mem_filter.1 ha).2.2.1)
+  have e : (900 : ℝ) * (p : ℝ) ^ 2 * (q : ℝ) ^ 2 = ((900 * q ^ 2 : ℕ) : ℝ) * (p : ℝ) ^ 2 := by
+    push_cast
+    ring
+  rw [e]
   exact h
 
 end Erdos848
