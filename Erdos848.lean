@@ -9,3 +9,5 @@ import Erdos848.Numeric
 import Erdos848.FiniteChecks
 import Erdos848.NumericBounds
 import Erdos848.Caps
+import Erdos848.PerType
+import Erdos848.Asymptotic
