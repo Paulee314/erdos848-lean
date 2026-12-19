@@ -7,3 +7,4 @@ import Erdos848.Events
 import Erdos848.Counting
 import Erdos848.Numeric
 import Erdos848.FiniteChecks
+import Erdos848.NumericBounds
