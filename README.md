@@ -43,9 +43,12 @@ What this does and does not cover:
 
 - It is the upper bound of the paper's main theorem, in the ε form. No explicit N₀ is
   claimed.
-- Sharpness (the constructions {7, 93} and {43, 57} mod 100 attain density 1/50) is not
-  yet formalized as a statement about sets. The finite classification of those two
-  class pairs is in `LocalFacts.lean` and `Maximization.lean`.
+- Sharpness is proved separately in `Erdos848/Sharpness.lean`: the constructions
+  {7, 93} and {57, 43} mod 100 are admissible, lie in neither extremal class, and have
+  at least N/50 − 2 elements below N (`twoClass_7_93`, `twoClass_57_43`), so for every
+  ε > 0 and large N some admissible set in neither class has at least (1/50 − ε)N
+  elements (`Erdos848.sharpness`). That these are the only two class pairs attaining
+  the maximum is the finite statement in `LocalFacts.lean` and `Maximization.lean`.
 - The statement uses `Finset.range N` = {0, …, N − 1}; the paper uses {1, …, N}. The
   difference is harmless, since 0 is never in such a set (0·0 + 1 = 1 is squarefree).
 - The proof has not yet had an independent review beyond the kernel check.
@@ -81,6 +84,8 @@ Files, in dependency order:
 - `FiniteChecks.lean`, `Bridge.lean`: signatures, the link between the bitmask data
   and signature sets, and `weighted_le` (the weighted count is at most 18).
 - `Stability.lean`: `card_le_main` and the main theorem.
+- `Sharpness.lean`: the two extremal constructions and `sharpness` (independent of
+  the files above except `Events.lean`).
 
 `StatementCheck.lean` (not part of the library) restates the theorem and prints its
 axioms.

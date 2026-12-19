@@ -17,3 +17,6 @@ example (ε : ℝ) (hε : 0 < ε) :
 #print axioms Erdos848.card_le_main
 #print axioms Erdos848.weighted_le
 #print axioms Erdos848.jcap
+
+#check @Erdos848.sharpness
+#print axioms Erdos848.sharpness

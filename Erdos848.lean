@@ -13,3 +13,4 @@ import Erdos848.PerType
 import Erdos848.Asymptotic
 import Erdos848.Bridge
 import Erdos848.Stability
+import Erdos848.Sharpness
