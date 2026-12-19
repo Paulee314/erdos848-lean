@@ -13,7 +13,7 @@ This repository does **not** formalize Li's proof. It formalizes the stability
 refinement from the accompanying note: see
 [Paulee314/erdos848](https://github.com/Paulee314/erdos848) (the paper,
 verification bundle, and certificates; DOI
-[10.5281/zenodo.23874488](https://doi.org/10.5281/zenodo.23874488)).
+[10.5281/zenodo.25410403](https://doi.org/10.5281/zenodo.25410403)).
 
 ## Independent work on the same threshold
 
