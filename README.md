@@ -15,6 +15,18 @@ refinement from the accompanying note: see
 verification bundle, and certificates; DOI
 [10.5281/zenodo.23874488](https://doi.org/10.5281/zenodo.23874488)).
 
+## Independent work on the same threshold
+
+The 1/50 threshold and the two extremal constructions were also obtained
+independently by **L. Culpitt**
+([MeaCulpitt/Erdos-848](https://github.com/MeaCulpitt/Erdos-848)). That repository
+became public on 1 November 2026, a few hours before the first public version of the
+accompanying note, and states a stronger explicit form (at most N/50 + 30·N^0.81
+elements for every N, plus a structure theorem; not refereed). The author of this
+repository learned of that work only in December 2026; neither work used the other.
+Its Lean files cover the constructions and the finite certificate. This repository
+formalizes the full upper bound in the ε form.
+
 ## Status
 
 **The main theorem is proved**: `erdos_848.variants.stability` in
@@ -36,8 +48,9 @@ What is checked:
 
 - No `sorry`, no `native_decide`, no added axioms. `#print axioms` on the main theorem
   gives exactly `[propext, Classical.choice, Quot.sound]`.
-- CI builds the project and audits the axioms of every theorem in the `Erdos848`
-  namespace. `StatementCheck.lean` prints the axioms of the main theorem.
+- CI builds the project, audits the axioms of every theorem in the `Erdos848` and
+  `erdos_848` namespaces, and fails unless `erdos_848.variants.stability` is among
+  them. `StatementCheck.lean` prints the axioms of the main theorem.
 
 What this does and does not cover:
 

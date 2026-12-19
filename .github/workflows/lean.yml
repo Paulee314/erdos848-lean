@@ -18,8 +18,9 @@ jobs:
       # Installs the toolchain from lean-toolchain, downloads prebuilt Mathlib, runs `lake build`.
       - uses: leanprover/lean-action@v1
 
-      # Audits every theorem in the Erdos848 namespace: only propext, Classical.choice and
-      # Quot.sound may appear. The checker file is generated here and is not part of the project.
+      # Audits every theorem in the Erdos848 namespace and the main theorem
+      # erdos_848.variants.stability: only propext, Classical.choice and Quot.sound may appear.
+      # The checker file is generated here and is not part of the project.
       - name: Axiom audit
         run: |
           cat > ci_axiom_audit.lean <<'LEAN'
@@ -41,6 +42,7 @@ jobs:
             logInfo (s!"AUDIT_COUNT {found}")
 
           #audit_namespace Erdos848
+          #audit_namespace erdos_848
           LEAN
           lake env lean ci_axiom_audit.lean 2>&1 | tee axiom-audit.txt
           python3 - <<'PY'
@@ -48,7 +50,7 @@ jobs:
           text = open("axiom-audit.txt").read()
           standard = {"propext", "Classical.choice", "Quot.sound"}
           rows = re.findall(r"AUDIT (\S+) :: ([^\n]*)", text)
-          count = re.search(r"AUDIT_COUNT (\d+)", text)
+          counts = [int(c) for c in re.findall(r"AUDIT_COUNT (\d+)", text)]
           bad = []
           for name, axs in rows:
               extra = {a.strip() for a in axs.split(",") if a.strip()} - standard
@@ -57,8 +59,10 @@ jobs:
           print(f"{len(rows)} theorems audited, {len(bad)} with nonstandard axioms")
           for b in bad:
               print("NONSTANDARD", b)
-          if not count or int(count.group(1)) == 0 or int(count.group(1)) != len(rows):
+          if len(counts) != 2 or min(counts) == 0 or sum(counts) != len(rows):
               sys.exit("Audit output incomplete")
+          if "erdos_848.variants.stability" not in [name for name, _ in rows]:
+              sys.exit("Main theorem erdos_848.variants.stability not found")
           if bad or re.search(r":\d+:\d+: error", text):
               sys.exit("Axiom audit failed")
           PY
